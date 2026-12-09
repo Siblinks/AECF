@@ -8,12 +8,22 @@ import { formatDate } from '@/lib/format';
 export default function NewsDetail({ id }: { id: string }) {
   const { navigate } = useRouter();
   const [article, setArticle] = useState<NewsArticle | null>(null);
+  const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function fetchArticle() {
-      const { data } = await supabase.from('news').select('*').eq('id', id).maybeSingle();
-      setArticle(data);
+      const { data, error } = await supabase
+        .from('news')
+        .select('*')
+        .eq('id', id)
+        .eq('published', true)
+        .maybeSingle();
+      if (error) {
+        setError(true);
+      } else {
+        setArticle(data);
+      }
       setLoading(false);
     }
     fetchArticle();
@@ -35,8 +45,15 @@ export default function NewsDetail({ id }: { id: string }) {
     return (
       <div className="pt-16 container-max section-padding py-20 text-center">
         <Newspaper className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-        <h2 className="text-xl font-bold text-slate-900 mb-2">Article not found</h2>
-        <button onClick={() => navigate('/news')} className="btn-primary mt-4">Back to News</button>
+        <h2 className="text-xl font-bold text-slate-900 mb-2">
+          {error ? 'Something went wrong' : 'Article not found'}
+        </h2>
+        <p className="text-sm text-slate-500 mb-4">
+          {error
+            ? 'We could not load this article. Please try again later.'
+            : 'This article may have been removed or is not yet published.'}
+        </p>
+        <button onClick={() => navigate('/news')} className="btn-primary mt-2">Back to News</button>
       </div>
     );
   }
