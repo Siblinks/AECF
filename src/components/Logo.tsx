@@ -14,9 +14,9 @@ export default function Logo({ size = 'md', onDark = false }: { size?: 'sm' | 'm
         className={`${s.box} object-contain rounded-full bg-white`}
       />
       <div>
-        <span className={`font-display font-bold ${onDark ? 'text-white' : 'text-slate-900'} ${s.text} leading-none block`}>ALGC Forum</span>
+        <span className={`font-display font-bold ${onDark ? 'text-white' : 'text-slate-900'} ${s.text} leading-none block`}>AEC Forum</span>
         {size !== 'sm' && (
-          <span className={`text-[10px] ${onDark ? 'text-white/60' : 'text-slate-500'} leading-none block mt-0.5`}>Agaie LGA Consultative Forum</span>
+          <span className={`text-[10px] ${onDark ? 'text-white/60' : 'text-slate-500'} leading-none block mt-0.5`}>Agaie Emirate Consultative Forum</span>
         )}
       </div>
     </div>
