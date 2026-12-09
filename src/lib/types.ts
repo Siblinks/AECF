@@ -71,6 +71,17 @@ export interface ProjectUpdate {
   created_at: string;
 }
 
+export interface AuditLog {
+  id: string;
+  actor_id: string | null;
+  actor_label: string;
+  action: string;
+  entity: string;
+  entity_label: string;
+  details: string | null;
+  created_at: string;
+}
+
 export interface IndigeneWithWard extends Indigene {
   wards?: Ward | null;
 }

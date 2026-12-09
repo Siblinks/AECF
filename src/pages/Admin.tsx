@@ -2,45 +2,82 @@ import { useEffect, useState, useMemo } from 'react';
 import {
   LayoutDashboard, Users, Newspaper, FolderKanban, BarChart3, FileText,
   Search, BadgeCheck, Flag, Check, X, Loader2, TrendingUp, MapPin, Award, Briefcase,
+  Download, ScrollText, Activity,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
-import type { IndigeneWithWard, NewsArticle, Project, Ward } from '@/lib/types';
+import { useAuth } from '@/lib/auth';
+import type { AuditLog, IndigeneWithWard, NewsArticle, Project, Ward } from '@/lib/types';
 import { PILLARS, getStatusInfo } from '@/lib/constants';
 import StatusBadge from '@/components/StatusBadge';
-import { formatDate, getInitials } from '@/lib/format';
+import { formatDate, formatRelativeTime, getInitials } from '@/lib/format';
+import NewsCMS from '@/components/admin/NewsCMS';
+import ProjectsCMS from '@/components/admin/ProjectsCMS';
+import { downloadCsv } from '@/lib/csv';
+import { logAudit } from '@/lib/audit';
 
 type Tab = 'overview' | 'users' | 'news' | 'projects' | 'analytics' | 'reports' | 'audit';
 
 export default function Admin() {
+  const { user } = useAuth();
   const [tab, setTab] = useState<Tab>('overview');
   const [indigenes, setIndigenes] = useState<IndigeneWithWard[]>([]);
   const [news, setNews] = useState<NewsArticle[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [wards, setWards] = useState<Ward[]>([]);
+  const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [updating, setUpdating] = useState<string | null>(null);
 
   useEffect(() => {
-    async function fetchData() {
-      const [indRes, newsRes, projRes, wardsRes] = await Promise.all([
+  async function fetchData() {
+      const [indRes, newsRes, projRes, wardsRes, logsRes] = await Promise.all([
         supabase.from('indigenes').select('*, wards(*)').order('created_at', { ascending: false }),
         supabase.from('news').select('*').order('created_at', { ascending: false }),
         supabase.from('projects').select('*').order('created_at', { ascending: false }),
         supabase.from('wards').select('*').order('name'),
+        supabase.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(200),
       ]);
       setIndigenes((indRes.data || []) as IndigeneWithWard[]);
       setNews(newsRes.data || []);
       setProjects(projRes.data || []);
       setWards(wardsRes.data || []);
+      setAuditLogs(logsRes.data || []);
       setLoading(false);
     }
     fetchData();
   }, []);
 
+  function refetch() {
+    setLoading(true);
+    fetchData();
+  }
+
+  function formatAuditAction(action: string): string {
+    const words: Record<string, string> = {
+      verify_user: 'verified', unverify_user: 'unverified',
+      flag_user: 'flagged', unflag_user: 'unflagged',
+      create_news: 'created a news article:', update_news: 'edited the news article:',
+      publish_news: 'published the news article:', unpublish_news: 'unpublished the news article:',
+      delete_news: 'deleted the news article:',
+      create_project: 'created the project:', update_project: 'edited the project:',
+      delete_project: 'deleted the project:', add_project_update: 'posted an update on the project:',
+    };
+    return words[action] || action.replace(/_/g, ' ');
+  }
+
   async function updateIndigene(id: string, field: 'verified' | 'flagged', value: boolean) {
     setUpdating(id);
     await supabase.from('indigenes').update({ [field]: value }).eq('id', id);
+    const target = indigenes.find((i) => i.id === id);
+    if (target) {
+      await logAudit(
+        field === 'verified' ? (value ? 'verify_user' : 'unverify_user') : value ? 'flag_user' : 'unflag_user',
+        'indigene',
+        target.full_name,
+        actorLabel
+      );
+    }
     setIndigenes((prev) => prev.map((i) => (i.id === id ? { ...i, [field]: value } : i)));
     setUpdating(null);
   }
@@ -83,6 +120,74 @@ export default function Admin() {
   const verifiedCount = indigenes.filter((i) => i.verified).length;
   const flaggedCount = indigenes.filter((i) => i.flagged).length;
 
+  const actorLabel = user?.email || 'Admin';
+
+  const REPORTS: { label: string; desc: string; icon: typeof Users; run: () => void }[] = [
+    {
+      label: 'Indigenes Report',
+      desc: 'Full list of registered indigenes',
+      icon: Users,
+      run: () => downloadCsv('indigenes-report.csv', indigenes.map((i) => ({
+        'Full Name': i.full_name, Phone: i.phone, Email: i.email || '',
+        Ward: i.wards?.name || '', Qualification: i.qualification || '',
+        'Field of Study': i.field_of_study || '', Discipline: i.discipline || '',
+        'Employment Status': i.employment_status || '', Company: i.company || '',
+        'Profession Title': i.profession_title || '',
+        Skills: (i.skills || []).join('; '), Verified: i.verified ? 'Yes' : 'No',
+        Flagged: i.flagged ? 'Yes' : 'No', 'Registered On': formatDate(i.created_at),
+      }))),
+    },
+    {
+      label: 'Projects Report',
+      desc: 'Status of all community projects',
+      icon: FolderKanban,
+      run: () => downloadCsv('projects-report.csv', projects.map((p) => ({
+        Title: p.title, Sector: p.sector, Status: getStatusInfo(p.status).label,
+        'Progress (%)': p.progress, Location: p.location || '', Ward: wards.find((w) => w.id === p.ward_id)?.name || '',
+        'Start Date': p.start_date || '', 'Target Date': p.target_date || '',
+      }))),
+    },
+    {
+      label: 'Ward Distribution',
+      desc: 'Indigenes by ward',
+      icon: MapPin,
+      run: () => downloadCsv('ward-distribution.csv', wardData.map(([name, count]) => ({
+        Ward: name, Indigenes: count,
+      }))),
+    },
+    {
+      label: 'Skills Report',
+      desc: 'Skills and qualifications summary',
+      icon: Award,
+      run: () => {
+        const skillCounts: Record<string, number> = {};
+        indigenes.forEach((i) => (i.skills || []).forEach((s) => { skillCounts[s] = (skillCounts[s] || 0) + 1; }));
+        downloadCsv('skills-report.csv', Object.entries(skillCounts)
+          .sort((a, b) => b[1] - a[1])
+          .map(([skill, count]) => ({ Skill: skill, Indigenes: count })));
+      },
+    },
+    {
+      label: 'News Report',
+      desc: 'Published articles summary',
+      icon: Newspaper,
+      run: () => downloadCsv('news-report.csv', news.map((n) => ({
+        Title: n.title, Category: n.category,
+        Status: n.published ? 'Published' : 'Draft', 'Created On': formatDate(n.created_at),
+      }))),
+    },
+    {
+      label: 'Audit Report',
+      desc: 'System activity logs',
+      icon: FileText,
+      run: () => downloadCsv('audit-report.csv', auditLogs.map((log) => ({
+        Time: new Date(log.created_at).toLocaleString('en-NG'),
+        Actor: log.actor_label, Action: log.action,
+        Entity: log.entity, Item: log.entity_label, Details: log.details || '',
+      }))),
+    },
+  ];
+
   const MENU: { key: Tab; label: string; icon: typeof LayoutDashboard }[] = [
     { key: 'overview', label: 'Overview', icon: LayoutDashboard },
     { key: 'users', label: 'User Verification', icon: Users },
@@ -90,7 +195,7 @@ export default function Admin() {
     { key: 'projects', label: 'Projects CMS', icon: FolderKanban },
     { key: 'analytics', label: 'Analytics', icon: BarChart3 },
     { key: 'reports', label: 'Reports', icon: FileText },
-    { key: 'audit', label: 'Audit Logs', icon: FileText },
+    { key: 'audit', label: 'Audit Logs', icon: ScrollText },
   ];
 
   return (
@@ -314,41 +419,12 @@ export default function Admin() {
 
             {/* News CMS */}
             {tab === 'news' && (
-              <div className="space-y-4">
-                <h1 className="text-2xl font-bold text-slate-900">News Articles</h1>
-                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {news.map((article) => (
-                    <div key={article.id} className="card p-5">
-                      <span className="badge bg-primary-50 text-primary-700 mb-2">{article.category}</span>
-                      <h3 className="font-semibold text-slate-900 mb-1">{article.title}</h3>
-                      <p className="text-xs text-slate-400">{formatDate(article.created_at)}</p>
-                      <p className="text-sm text-slate-500 mt-2 line-clamp-2">{article.excerpt}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <NewsCMS articles={news} actorLabel={actorLabel} onChanged={refetch} />
             )}
 
             {/* Projects CMS */}
             {tab === 'projects' && (
-              <div className="space-y-4">
-                <h1 className="text-2xl font-bold text-slate-900">Projects</h1>
-                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {projects.map((p) => (
-                    <div key={p.id} className="card p-5">
-                      <div className="flex items-start justify-between gap-2 mb-2">
-                        <h3 className="font-semibold text-slate-900">{p.title}</h3>
-                        <StatusBadge status={p.status} />
-                      </div>
-                      <p className="text-sm text-slate-500 mb-3 line-clamp-2">{p.description}</p>
-                      <div className="flex items-center justify-between text-xs text-slate-400">
-                        <span>{p.location || '—'}</span>
-                        <span className="font-semibold text-primary-600">{p.progress}%</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <ProjectsCMS projects={projects} wards={wards} actorLabel={actorLabel} onChanged={refetch} />
             )}
 
             {/* Analytics */}
@@ -430,14 +506,7 @@ export default function Admin() {
               <div className="space-y-4">
                 <h1 className="text-2xl font-bold text-slate-900">Reports</h1>
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {[
-                    { label: 'Indigenes Report', desc: 'Full list of registered indigenes', icon: Users },
-                    { label: 'Projects Report', desc: 'Status of all community projects', icon: FolderKanban },
-                    { label: 'Ward Distribution', desc: 'Indigenes by ward', icon: MapPin },
-                    { label: 'Skills Report', desc: 'Skills and qualifications summary', icon: Award },
-                    { label: 'News Report', desc: 'Published articles summary', icon: Newspaper },
-                    { label: 'Audit Report', desc: 'System activity logs', icon: FileText },
-                  ].map((r) => {
+                  {REPORTS.map((r) => {
                     const Icon = r.icon;
                     return (
                       <div key={r.label} className="card card-hover p-5">
@@ -446,10 +515,9 @@ export default function Admin() {
                         </div>
                         <h3 className="font-semibold text-slate-900 mb-1">{r.label}</h3>
                         <p className="text-xs text-slate-500 mb-3">{r.desc}</p>
-                        <div className="flex gap-2">
-                          <button className="btn-ghost text-xs px-3 py-1.5">CSV</button>
-                          <button className="btn-ghost text-xs px-3 py-1.5">PDF</button>
-                        </div>
+                        <button onClick={r.run} className="btn-primary text-xs px-3 py-1.5">
+                          <Download className="w-3.5 h-3.5" /> Download CSV
+                        </button>
                       </div>
                     );
                   })}
@@ -461,10 +529,36 @@ export default function Admin() {
             {tab === 'audit' && (
               <div className="space-y-4">
                 <h1 className="text-2xl font-bold text-slate-900">Audit Logs</h1>
-                <div className="card p-6">
-                  <p className="text-sm text-slate-500 text-center py-8">
-                    Audit logging is active. Recent system activities will appear here.
-                  </p>
+                <div className="card overflow-hidden">
+                  {auditLogs.length === 0 ? (
+                    <div className="p-10 text-center">
+                      <ScrollText className="w-8 h-8 text-slate-300 mx-auto mb-3" />
+                      <p className="text-sm text-slate-500">
+                        No activity recorded yet. Admin actions will appear here.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-slate-50">
+                      {auditLogs.map((log) => (
+                        <div key={log.id} className="flex items-start gap-3 px-5 py-3.5 hover:bg-slate-50/50 transition-colors">
+                          <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center shrink-0">
+                            <Activity className="w-4 h-4 text-slate-500" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm text-slate-700">
+                              <span className="font-semibold text-slate-900">{log.actor_label}</span>{' '}
+                              {formatAuditAction(log.action)}{' '}
+                              <span className="font-medium text-slate-900">{log.entity_label}</span>
+                            </p>
+                            {log.details && <p className="text-xs text-slate-400 mt-0.5 truncate">{log.details}</p>}
+                          </div>
+                          <span className="text-xs text-slate-400 shrink-0">
+                            {formatRelativeTime(log.created_at)}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             )}
