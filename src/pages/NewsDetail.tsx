@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Calendar, Newspaper } from 'lucide-react';
 import { Link, useRouter } from '@/lib/router';
+import { useLanguage } from '@/lib/language';
 import { supabase } from '@/lib/supabase';
 import type { NewsArticle } from '@/lib/types';
 import { formatDate } from '@/lib/format';
 
 export default function NewsDetail({ id }: { id: string }) {
   const { navigate } = useRouter();
+  const { t } = useLanguage();
   const [article, setArticle] = useState<NewsArticle | null>(null);
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -46,14 +48,12 @@ export default function NewsDetail({ id }: { id: string }) {
       <div className="pt-16 container-max section-padding py-20 text-center">
         <Newspaper className="w-12 h-12 text-slate-300 mx-auto mb-4" />
         <h2 className="text-xl font-bold text-slate-900 mb-2">
-          {error ? 'Something went wrong' : 'Article not found'}
+          {error ? t('news.error') : t('news.notFound')}
         </h2>
         <p className="text-sm text-slate-500 mb-4">
-          {error
-            ? 'We could not load this article. Please try again later.'
-            : 'This article may have been removed or is not yet published.'}
+          {error ? t('news.tryLater') : t('news.notPublished')}
         </p>
-        <button onClick={() => navigate('/news')} className="btn-primary mt-2">Back to News</button>
+        <button onClick={() => navigate('/news')} className="btn-primary mt-2">{t('news.back')}</button>
       </div>
     );
   }
@@ -62,7 +62,7 @@ export default function NewsDetail({ id }: { id: string }) {
     <div className="pt-16">
       <article className="container-max section-padding py-10 max-w-3xl">
         <Link to="/news" className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-primary-700 mb-6">
-          <ArrowLeft className="w-4 h-4" /> Back to News
+          <ArrowLeft className="w-4 h-4" /> {t('news.back')}
         </Link>
         <span className="badge bg-primary-50 text-primary-700 mb-4">{article.category}</span>
         <h1 className="text-2xl lg:text-4xl font-bold text-slate-900 mb-4 text-balance">{article.title}</h1>

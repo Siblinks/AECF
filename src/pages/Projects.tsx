@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { FolderKanban, MapPin, Calendar, ArrowLeft, X } from 'lucide-react';
 import { Link, useRouter } from '@/lib/router';
+import { useLanguage } from '@/lib/language';
 import { supabase } from '@/lib/supabase';
 import type { Project, ProjectUpdate, Ward } from '@/lib/types';
 import { PILLARS, PROJECT_STATUSES } from '@/lib/constants';
@@ -9,6 +10,7 @@ import StatusBadge from '@/components/StatusBadge';
 import { formatDate, formatRelativeTime } from '@/lib/format';
 
 export default function Projects() {
+  const { t } = useLanguage();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('all');
@@ -33,9 +35,9 @@ export default function Projects() {
     <div className="pt-16">
       <section className="bg-gradient-to-br from-primary-600 to-primary-800 py-16 lg:py-20">
         <div className="container-max section-padding">
-          <h1 className="text-3xl lg:text-4xl font-bold text-white mb-3">Project Tracker</h1>
+          <h1 className="text-3xl lg:text-4xl font-bold text-white mb-3">{t('home.projectTracker')}</h1>
           <p className="text-white/70 text-lg max-w-2xl">
-            Track the progress of community development projects across Agaie LGA. See what's proposed, ongoing, and completed.
+            {t('proj.subtitle')}
           </p>
         </div>
       </section>
@@ -44,13 +46,13 @@ export default function Projects() {
         {/* Filters */}
         <div className="flex flex-wrap gap-3 mb-8">
           <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="select flex-1 min-w-[140px]">
-            <option value="all">All Statuses</option>
+            <option value="all">{t('proj.allStatuses')}</option>
             {PROJECT_STATUSES.map((s) => (
-              <option key={s.key} value={s.key}>{s.label}</option>
+              <option key={s.key} value={s.key}>{t(`proj.${s.key}`)}</option>
             ))}
           </select>
           <select value={sectorFilter} onChange={(e) => setSectorFilter(e.target.value)} className="select flex-1 min-w-[140px]">
-            <option value="all">All Sectors</option>
+            <option value="all">{t('proj.allSectors')}</option>
             {PILLARS.map((p) => (
               <option key={p.key} value={p.key}>{p.name}</option>
             ))}
@@ -89,7 +91,7 @@ export default function Projects() {
         ) : (
           <div className="text-center py-20">
             <FolderKanban className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-            <p className="text-slate-400">No projects found.</p>
+            <p className="text-slate-400">{t('proj.none')}</p>
           </div>
         )}
       </section>
@@ -99,6 +101,7 @@ export default function Projects() {
 
 export function ProjectDetail({ id }: { id: string }) {
   const { navigate } = useRouter();
+  const { t } = useLanguage();
   const [project, setProject] = useState<Project | null>(null);
   const [updates, setUpdates] = useState<ProjectUpdate[]>([]);
   const [ward, setWard] = useState<Ward | null>(null);
@@ -136,8 +139,8 @@ export function ProjectDetail({ id }: { id: string }) {
     return (
       <div className="pt-16 container-max section-padding py-20 text-center">
         <FolderKanban className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-        <h2 className="text-xl font-bold text-slate-900 mb-2">Project not found</h2>
-        <button onClick={() => navigate('/projects')} className="btn-primary mt-4">Back to Projects</button>
+        <h2 className="text-xl font-bold text-slate-900 mb-2">{t('proj.detail.notFound')}</h2>
+        <button onClick={() => navigate('/projects')} className="btn-primary mt-4">{t('proj.detail.back')}</button>
       </div>
     );
   }
@@ -148,7 +151,7 @@ export function ProjectDetail({ id }: { id: string }) {
     <div className="pt-16">
       <article className="container-max section-padding py-10 max-w-4xl">
         <Link to="/projects" className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-primary-700 mb-6">
-          <ArrowLeft className="w-4 h-4" /> Back to Projects
+          <ArrowLeft className="w-4 h-4" /> {t('proj.detail.back')}
         </Link>
 
         <div className="flex items-start justify-between gap-4 mb-6">
@@ -170,7 +173,7 @@ export function ProjectDetail({ id }: { id: string }) {
         {/* Details Grid */}
         <div className="grid sm:grid-cols-2 gap-4 mb-8">
           <div className="card p-5">
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">Location</p>
+            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">{t('proj.detail.location')}</p>
             <p className="text-sm text-slate-700 flex items-center gap-2">
               <MapPin className="w-4 h-4 text-slate-400" />
               {project.location || '—'}
@@ -178,18 +181,18 @@ export function ProjectDetail({ id }: { id: string }) {
             </p>
           </div>
           <div className="card p-5">
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">Sector</p>
+            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">{t('proj.detail.sector')}</p>
             <p className="text-sm text-slate-700">{pillar?.name || project.sector}</p>
           </div>
           <div className="card p-5">
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">Start Date</p>
+            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">{t('proj.detail.startDate')}</p>
             <p className="text-sm text-slate-700 flex items-center gap-2">
               <Calendar className="w-4 h-4 text-slate-400" />
               {formatDate(project.start_date)}
             </p>
           </div>
           <div className="card p-5">
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">Target Completion</p>
+            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">{t('proj.detail.target')}</p>
             <p className="text-sm text-slate-700 flex items-center gap-2">
               <Calendar className="w-4 h-4 text-slate-400" />
               {formatDate(project.target_date)}
@@ -199,7 +202,7 @@ export function ProjectDetail({ id }: { id: string }) {
 
         {/* Updates Feed */}
         <div>
-          <h2 className="text-lg font-bold text-slate-900 mb-4">Project Updates</h2>
+          <h2 className="text-lg font-bold text-slate-900 mb-4">{t('proj.detail.updates')}</h2>
           {updates.length > 0 ? (
             <div className="space-y-4">
               {updates.map((update, idx) => (
@@ -218,7 +221,7 @@ export function ProjectDetail({ id }: { id: string }) {
               ))}
             </div>
           ) : (
-            <p className="text-sm text-slate-400">No updates posted yet.</p>
+            <p className="text-sm text-slate-400">{t('proj.detail.noUpdates')}</p>
           )}
         </div>
       </article>

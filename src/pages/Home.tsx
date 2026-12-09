@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Users, Award, MapPin, FolderKanban, ArrowRight, TrendingUp, Newspaper, ChevronRight } from 'lucide-react';
 import { Link } from '@/lib/router';
+import { useLanguage } from '@/lib/language';
 import { supabase } from '@/lib/supabase';
 import { PILLARS } from '@/lib/constants';
 import type { NewsArticle, Project } from '@/lib/types';
@@ -17,6 +18,7 @@ interface Metrics {
 }
 
 export default function Home() {
+  const { t } = useLanguage();
   const [metrics, setMetrics] = useState<Metrics>({ indigenes: 0, professionals: 0, wards: 0, projects: 0 });
   const [news, setNews] = useState<NewsArticle[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
@@ -75,20 +77,18 @@ export default function Home() {
                 Agaie Local Government Area, Niger State
               </span>
               <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-[3.65rem] font-bold text-white leading-[1.08] text-balance drop-shadow-lg">
-                Connecting the People of Agaie.{' '}
-                <span className="text-[#F2B705]">Building Our Future Together.</span>
+                {t('home.hero.title')}{' '}
               </h1>
               <p className="text-lg text-white/85 leading-relaxed max-w-xl drop-shadow">
-                A digital community hub for indigenes of Agaie LGA. Register, connect with skilled professionals,
-                track development projects, and help shape the future of our community.
+                {t('home.hero.subtitle')}
               </p>
               <div className="flex flex-col sm:flex-row gap-3 pt-2">
                 <Link to="/register" className="btn-accent text-base px-7 py-3.5">
-                  Register as an Indigene
+                  {t('home.cta.register')}
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <Link to="/sectors" className="btn bg-white/10 backdrop-blur-sm border border-white/20 text-white hover:bg-white/20 text-base px-7 py-3.5">
-                  Explore Sectors
+                  {t('nav.sectors')}
                 </Link>
               </div>
               <div className="flex items-center gap-6 pt-4 text-white/70 text-sm">
@@ -129,10 +129,10 @@ export default function Home() {
             ))
           ) : (
             <>
-              <MetricCard label="Registered Indigenes" value={metrics.indigenes} icon={Users} color="bg-primary-100 text-primary-700" suffix="+" />
-              <MetricCard label="Skilled Professionals" value={metrics.professionals} icon={Award} color="bg-secondary-100 text-secondary-700" suffix="+" />
-              <MetricCard label="Active Wards" value={metrics.wards} icon={MapPin} color="bg-accent-100 text-accent-700" />
-              <MetricCard label="Development Projects" value={metrics.projects} icon={FolderKanban} color="bg-success-100 text-success-700" />
+              <MetricCard label={t('home.metricIndigenes')} value={metrics.indigenes} icon={Users} color="bg-primary-100 text-primary-700" suffix="+" />
+              <MetricCard label={t('home.metricProfessionals')} value={metrics.professionals} icon={Award} color="bg-secondary-100 text-secondary-700" suffix="+" />
+              <MetricCard label={t('home.metricWards')} value={metrics.wards} icon={MapPin} color="bg-accent-100 text-accent-700" />
+              <MetricCard label={t('home.metricProjects')} value={metrics.projects} icon={FolderKanban} color="bg-success-100 text-success-700" />
             </>
           )}
         </div>
@@ -141,8 +141,8 @@ export default function Home() {
       {/* 7 Development Pillars */}
       <section className="container-max section-padding py-16 lg:py-24">
         <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="text-sm font-semibold text-primary-600 uppercase tracking-wide">Our Focus Areas</span>
-          <h2 className="text-3xl lg:text-4xl font-bold text-slate-900 mt-2">The 7 Development Pillars</h2>
+          <span className="text-sm font-semibold text-primary-600 uppercase tracking-wide">{t('home.sectorsSub')}</span>
+          <h2 className="text-3xl lg:text-4xl font-bold text-slate-900 mt-2">{t('home.sectorsTitle')}</h2>
           <p className="text-slate-500 mt-4 text-lg">
             A comprehensive framework for community development across seven critical sectors.
           </p>
@@ -163,7 +163,7 @@ export default function Home() {
                   <h3 className="font-bold text-slate-900 text-lg mb-2">{pillar.name}</h3>
                   <p className="text-sm text-slate-500 leading-relaxed">{pillar.description}</p>
                   <span className={`inline-flex items-center gap-1 mt-4 text-sm font-semibold ${pillar.textColor} group-hover:gap-2 transition-all`}>
-                    Explore Pillar <ChevronRight className="w-4 h-4" />
+                    {t('home.explore')} <ChevronRight className="w-4 h-4" />
                   </span>
                 </div>
               </Link>
@@ -175,7 +175,7 @@ export default function Home() {
               <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                 <ArrowRight className="w-6 h-6 text-white" />
               </div>
-              <h3 className="font-bold text-white text-lg mb-2">View All Sectors</h3>
+              <h3 className="font-bold text-white text-lg mb-2">{t('home.viewAll')}</h3>
               <p className="text-sm text-white/70">See how we're driving progress across every area.</p>
             </div>
           </Link>
@@ -190,11 +190,11 @@ export default function Home() {
             <div>
               <div className="flex items-center justify-between mb-6">
                 <div>
-                  <span className="text-sm font-semibold text-primary-600 uppercase tracking-wide">Stay Informed</span>
-                  <h2 className="text-2xl lg:text-3xl font-bold text-slate-900 mt-1">Latest Updates</h2>
+                  <span className="text-sm font-semibold text-primary-600 uppercase tracking-wide">{t('home.stayInformed')}</span>
+                  <h2 className="text-2xl lg:text-3xl font-bold text-slate-900 mt-1">{t('home.latestNews')}</h2>
                 </div>
                 <Link to="/news" className="text-sm font-semibold text-primary-600 hover:text-primary-700 flex items-center gap-1 shrink-0">
-                  View All <ArrowRight className="w-4 h-4" />
+                  {t('home.viewAll')} <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
               <div className="space-y-4">
@@ -236,11 +236,11 @@ export default function Home() {
             <div>
               <div className="flex items-center justify-between mb-6">
                 <div>
-                  <span className="text-sm font-semibold text-primary-600 uppercase tracking-wide">Track Progress</span>
-                  <h2 className="text-2xl lg:text-3xl font-bold text-slate-900 mt-1">Project Tracker</h2>
+                  <span className="text-sm font-semibold text-primary-600 uppercase tracking-wide">{t('home.trackProgress')}</span>
+                  <h2 className="text-2xl lg:text-3xl font-bold text-slate-900 mt-1">{t('home.projectTracker')}</h2>
                 </div>
                 <Link to="/projects" className="text-sm font-semibold text-primary-600 hover:text-primary-700 flex items-center gap-1 shrink-0">
-                  View All <ArrowRight className="w-4 h-4" />
+                  {t('home.viewAll')} <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
               <div className="space-y-4">
@@ -284,17 +284,16 @@ export default function Home() {
           <div className="absolute top-0 right-0 w-64 h-64 bg-accent-500/20 rounded-full blur-3xl" />
           <div className="absolute bottom-0 left-0 w-48 h-48 bg-primary-500/20 rounded-full blur-3xl" />
           <div className="relative section-padding py-12 lg:py-16 text-center">
-            <h2 className="text-2xl lg:text-4xl font-bold text-white mb-4">Join the ALGC Forum Today</h2>
+            <h2 className="text-2xl lg:text-4xl font-bold text-white mb-4">{t('home.joinTitle')}</h2>
             <p className="text-white/70 text-lg max-w-2xl mx-auto mb-8">
-              Register as an indigene and become part of a growing community working together
-              to build a brighter future for Agaie LGA.
+              {t('home.joinBody')}
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Link to="/register" className="btn-accent text-base px-7 py-3.5">
-                Register Now <ArrowRight className="w-4 h-4" />
+                {t('home.cta.register')} <ArrowRight className="w-4 h-4" />
               </Link>
               <Link to="/directory" className="btn bg-white/10 backdrop-blur-sm border border-white/20 text-white hover:bg-white/20 text-base px-7 py-3.5">
-                Browse Directory
+                {t('home.cta.directory')}
               </Link>
             </div>
           </div>

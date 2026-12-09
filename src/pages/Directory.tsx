@@ -1,11 +1,13 @@
 import { useEffect, useState, useMemo } from 'react';
 import { Search, Users, MapPin, Award, Briefcase, X, BadgeCheck, Filter } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { useLanguage } from '@/lib/language';
 import type { PublicIndigeneWithWard, Ward } from '@/lib/types';
 import { QUALIFICATIONS, FIELDS_OF_STUDY } from '@/lib/constants';
 import { getInitials } from '@/lib/format';
 
 export default function Directory() {
+  const { t } = useLanguage();
   const [indigenes, setIndigenes] = useState<PublicIndigeneWithWard[]>([]);
   const [wards, setWards] = useState<Ward[]>([]);
   const [loading, setLoading] = useState(true);
@@ -46,9 +48,9 @@ export default function Directory() {
     <div className="pt-16">
       <section className="bg-gradient-to-br from-primary-600 to-primary-800 py-16 lg:py-20">
         <div className="container-max section-padding">
-          <h1 className="text-3xl lg:text-4xl font-bold text-white mb-3">Professional Directory</h1>
+          <h1 className="text-3xl lg:text-4xl font-bold text-white mb-3">{t('dir.title')}</h1>
           <p className="text-white/70 text-lg max-w-2xl">
-            Connect with skilled indigenes of Agaie LGA. Search by name, ward, industry, or skill to find the right professional.
+            {t('dir.subtitle')}
           </p>
         </div>
       </section>
@@ -60,7 +62,7 @@ export default function Directory() {
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <input
               type="text"
-              placeholder="Search by name or profession..."
+              placeholder={t('dir.search')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="input pl-10"
@@ -71,19 +73,19 @@ export default function Directory() {
               <Filter className="w-4 h-4" /> Filters:
             </div>
             <select value={wardFilter} onChange={(e) => setWardFilter(e.target.value)} className="select flex-1 min-w-[140px]">
-              <option value="all">All Wards</option>
+              <option value="all">{t('dir.allWards')}</option>
               {wards.map((w) => (
                 <option key={w.id} value={w.id}>{w.name}</option>
               ))}
             </select>
             <select value={fieldFilter} onChange={(e) => setFieldFilter(e.target.value)} className="select flex-1 min-w-[140px]">
-              <option value="all">All Industries</option>
+              <option value="all">{t('dir.allIndustries')}</option>
               {FIELDS_OF_STUDY.map((f) => (
                 <option key={f} value={f}>{f}</option>
               ))}
             </select>
             <select value={skillFilter} onChange={(e) => setSkillFilter(e.target.value)} className="select flex-1 min-w-[140px]">
-              <option value="all">All Skills</option>
+              <option value="all">{t('dir.allSkills')}</option>
               {allSkills.map((s) => (
                 <option key={s} value={s}>{s}</option>
               ))}
@@ -151,7 +153,7 @@ export default function Directory() {
         ) : (
           <div className="text-center py-20">
             <Users className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-            <p className="text-slate-400">No professionals found matching your filters.</p>
+            <p className="text-slate-400">{t('dir.none')}</p>
           </div>
         )}
       </section>
@@ -162,7 +164,7 @@ export default function Directory() {
           <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm animate-fade-in" onClick={() => setSelected(null)} />
           <div className="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-xl animate-slide-in flex flex-col">
             <div className="flex items-center justify-between p-5 border-b border-slate-100">
-              <h3 className="font-bold text-slate-900">Public Profile</h3>
+              <h3 className="font-bold text-slate-900">{t('dir.profile')}</h3>
               <button onClick={() => setSelected(null)} className="p-2 rounded-lg hover:bg-slate-100">
                 <X className="w-5 h-5 text-slate-600" />
               </button>
@@ -184,15 +186,15 @@ export default function Directory() {
               </div>
               <div className="space-y-4">
                 <div>
-                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-1">Ward of Origin</p>
+                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-1">{t('dir.ward')}</p>
                   <p className="text-sm text-slate-700 flex items-center gap-2"><MapPin className="w-4 h-4 text-slate-400" /> {selected.wards?.name || '—'}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-1">Industry</p>
+                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-1">{t('dir.industry')}</p>
                   <p className="text-sm text-slate-700 flex items-center gap-2"><Briefcase className="w-4 h-4 text-slate-400" /> {selected.industry || '—'}</p>
                 </div>
                 <div>
-                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">Skills</p>
+                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">{t('dir.skills')}</p>
                   <div className="flex flex-wrap gap-2">
                     {(selected.skills || []).map((skill) => (
                       <span key={skill} className="badge bg-primary-50 text-primary-700">{skill}</span>
@@ -201,7 +203,7 @@ export default function Directory() {
                 </div>
                 <div className="bg-slate-50 rounded-xl p-4 text-center">
                   <p className="text-xs text-slate-500">
-                    Contact details are protected. Phone numbers and emails are only shared with explicit consent from the indigene.
+                    {t('dir.privacyNote')}
                   </p>
                 </div>
               </div>

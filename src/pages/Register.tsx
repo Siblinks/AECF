@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Check, ChevronRight, ChevronLeft, User, GraduationCap, Briefcase, Wrench, ShieldCheck, Loader2, PartyPopper } from 'lucide-react';
 import { useRouter } from '@/lib/router';
+import { useLanguage } from '@/lib/language';
 import { supabase } from '@/lib/supabase';
 import type { Ward } from '@/lib/types';
 import { QUALIFICATIONS, FIELDS_OF_STUDY, EMPLOYMENT_STATUSES, SKILL_OPTIONS, VOLUNTEER_AREAS } from '@/lib/constants';
 
 const STEPS = [
-  { label: 'Identity', icon: User },
-  { label: 'Education', icon: GraduationCap },
-  { label: 'Occupation', icon: Briefcase },
-  { label: 'Skills', icon: Wrench },
-  { label: 'Privacy', icon: ShieldCheck },
+  { label: 'reg.step.identity', icon: User },
+  { label: 'reg.step.education', icon: GraduationCap },
+  { label: 'reg.step.occupation', icon: Briefcase },
+  { label: 'reg.step.skills', icon: Wrench },
+  { label: 'reg.step.privacy', icon: ShieldCheck },
 ];
 
 interface FormData {
@@ -47,6 +48,7 @@ const INITIAL: FormData = {
 
 export default function Register() {
   const { navigate } = useRouter();
+  const { t } = useLanguage();
   const [step, setStep] = useState(0);
   const [wards, setWards] = useState<Ward[]>([]);
   const [data, setData] = useState<FormData>(INITIAL);
@@ -130,10 +132,9 @@ export default function Register() {
           <div className="w-16 h-16 rounded-2xl bg-success-100 flex items-center justify-center mx-auto mb-6">
             <PartyPopper className="w-8 h-8 text-success-600" />
           </div>
-          <h2 className="text-2xl font-bold text-slate-900 mb-3">Registration Successful!</h2>
+          <h2 className="text-2xl font-bold text-slate-900 mb-3">{t('reg.success.title')}</h2>
           <p className="text-slate-600 mb-6">
-            Welcome to the ALGC Forum, {data.full_name.split(' ')[0]}! Your registration has been received.
-            Our team will verify your details and you'll appear in the directory soon.
+            {t('reg.success.body')}
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <button onClick={() => navigate('/directory')} className="btn-primary">View Directory</button>
@@ -149,8 +150,8 @@ export default function Register() {
       <div className="container-max section-padding py-10">
         <div className="max-w-2xl mx-auto">
           <div className="text-center mb-8">
-            <h1 className="text-2xl lg:text-3xl font-bold text-slate-900">Register as an Indigene</h1>
-            <p className="text-slate-500 mt-2">Join the ALGC Forum community. It takes less than 5 minutes.</p>
+            <h1 className="text-2xl lg:text-3xl font-bold text-slate-900">{t('reg.title')}</h1>
+            <p className="text-slate-500 mt-2">{t('reg.subtitle')}</p>
           </div>
 
           {/* Step Indicator */}
@@ -174,7 +175,7 @@ export default function Register() {
                       {isComplete ? <Check className="w-5 h-5" /> : <Icon className="w-4 h-4 sm:w-5 sm:h-5" />}
                     </div>
                     <span className={`text-[10px] sm:text-xs font-medium ${isActive ? 'text-primary-700' : isComplete ? 'text-primary-600' : 'text-slate-400'}`}>
-                      {s.label}
+                      {t(s.label)}
                     </span>
                   </div>
                   {idx < STEPS.length - 1 && (
@@ -190,9 +191,9 @@ export default function Register() {
             {/* Step 1: Identity */}
             {step === 0 && (
               <div className="space-y-5 animate-fade-in">
-                <h2 className="text-lg font-bold text-slate-900">Identity & Location</h2>
+                <h2 className="text-lg font-bold text-slate-900">{t('reg.step.identity')} & Location</h2>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">Full Name <span className="text-error-500">*</span></label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('reg.fullName')} <span className="text-error-500">*</span></label>
                   <input
                     type="text"
                     value={data.full_name}
@@ -203,7 +204,7 @@ export default function Register() {
                   {errors.full_name && <p className="text-xs text-error-600 mt-1">{errors.full_name}</p>}
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">Phone Number <span className="text-error-500">*</span></label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('reg.phone')} <span className="text-error-500">*</span></label>
                   <input
                     type="tel"
                     value={data.phone}
@@ -214,7 +215,7 @@ export default function Register() {
                   {errors.phone && <p className="text-xs text-error-600 mt-1">{errors.phone}</p>}
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">Email (optional)</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('reg.email')}</label>
                   <input
                     type="email"
                     value={data.email}
@@ -224,9 +225,9 @@ export default function Register() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">Ward of Origin in Agaie LGA <span className="text-error-500">*</span></label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('reg.ward')} <span className="text-error-500">*</span></label>
                   <select value={data.ward_id} onChange={(e) => update('ward_id', e.target.value)} className="select">
-                    <option value="">Select your ward</option>
+                    <option value="">{t('reg.selectWard')}</option>
                     {wards.map((w) => (
                       <option key={w.id} value={w.id}>{w.name} — {w.district}</option>
                     ))}
@@ -239,9 +240,9 @@ export default function Register() {
             {/* Step 2: Education */}
             {step === 1 && (
               <div className="space-y-5 animate-fade-in">
-                <h2 className="text-lg font-bold text-slate-900">Education & Specialization</h2>
+                <h2 className="text-lg font-bold text-slate-900">{t('reg.step.education')} & Specialization</h2>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">Highest Qualification <span className="text-error-500">*</span></label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('reg.qualification')} <span className="text-error-500">*</span></label>
                   <select value={data.qualification} onChange={(e) => update('qualification', e.target.value)} className="select">
                     <option value="">Select qualification</option>
                     {QUALIFICATIONS.map((q) => (
@@ -251,7 +252,7 @@ export default function Register() {
                   {errors.qualification && <p className="text-xs text-error-600 mt-1">{errors.qualification}</p>}
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">Broad Field of Study <span className="text-error-500">*</span></label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('reg.fieldOfStudy')} <span className="text-error-500">*</span></label>
                   <select value={data.field_of_study} onChange={(e) => update('field_of_study', e.target.value)} className="select">
                     <option value="">Select field</option>
                     {FIELDS_OF_STUDY.map((f) => (
@@ -261,7 +262,7 @@ export default function Register() {
                   {errors.field_of_study && <p className="text-xs text-error-600 mt-1">{errors.field_of_study}</p>}
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">Specific Discipline</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('reg.discipline')}</label>
                   <input
                     type="text"
                     value={data.discipline}
@@ -276,9 +277,9 @@ export default function Register() {
             {/* Step 3: Occupation */}
             {step === 2 && (
               <div className="space-y-5 animate-fade-in">
-                <h2 className="text-lg font-bold text-slate-900">Occupation & Employment</h2>
+                <h2 className="text-lg font-bold text-slate-900">{t('reg.step.occupation')} & Employment</h2>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">Employment Status <span className="text-error-500">*</span></label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('reg.employment')} <span className="text-error-500">*</span></label>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {EMPLOYMENT_STATUSES.map((status) => (
                       <button
@@ -298,7 +299,7 @@ export default function Register() {
                   {errors.employment_status && <p className="text-xs text-error-600 mt-1">{errors.employment_status}</p>}
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">Company / Institution</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('reg.company')}</label>
                   <input
                     type="text"
                     value={data.company}
@@ -308,7 +309,7 @@ export default function Register() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">Professional Title</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('reg.profTitle')}</label>
                   <input
                     type="text"
                     value={data.profession_title}
@@ -370,7 +371,7 @@ export default function Register() {
             {/* Step 5: Privacy */}
             {step === 4 && (
               <div className="space-y-5 animate-fade-in">
-                <h2 className="text-lg font-bold text-slate-900">Privacy Settings & Verification</h2>
+                <h2 className="text-lg font-bold text-slate-900">{t('reg.step.privacy')} Settings & Verification</h2>
                 <div className="card p-5 bg-slate-50 border-slate-100">
                   <div className="flex items-start gap-3">
                     <div className="w-10 h-10 rounded-xl bg-primary-100 flex items-center justify-center shrink-0">
@@ -411,20 +412,16 @@ export default function Register() {
 
             {/* Navigation */}
             <div className="flex items-center justify-between mt-8 pt-6 border-t border-slate-100">
-              <button
-                onClick={back}
-                disabled={step === 0}
-                className="btn-ghost"
-              >
-                <ChevronLeft className="w-4 h-4" /> Back
+              <button onClick={back} disabled={step === 0} className="btn-ghost">
+                <ChevronLeft className="w-4 h-4" /> {t('reg.back')}
               </button>
               {step < STEPS.length - 1 ? (
                 <button onClick={next} className="btn-primary">
-                  Continue <ChevronRight className="w-4 h-4" />
+                  {t('reg.next')} <ChevronRight className="w-4 h-4" />
                 </button>
               ) : (
                 <button onClick={submit} disabled={submitting} className="btn-primary">
-                  {submitting ? <><Loader2 className="w-4 h-4 animate-spin" /> Submitting...</> : <><Check className="w-4 h-4" /> Submit Registration</>}
+                  {submitting ? <><Loader2 className="w-4 h-4 animate-spin" /> {t('common.loading')}</> : <><Check className="w-4 h-4" /> {t('reg.submit')}</>}
                 </button>
               )}
             </div>

@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Newspaper, Search } from 'lucide-react';
 import { Link } from '@/lib/router';
+import { useLanguage } from '@/lib/language';
 import { supabase } from '@/lib/supabase';
 import type { NewsArticle } from '@/lib/types';
 import { NEWS_CATEGORIES } from '@/lib/constants';
 import { truncate, formatRelativeTime } from '@/lib/format';
 
 export default function News() {
+  const { t } = useLanguage();
   const [articles, setArticles] = useState<NewsArticle[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -32,9 +34,9 @@ export default function News() {
     <div className="pt-16">
       <section className="bg-gradient-to-br from-primary-600 to-primary-800 py-16 lg:py-20">
         <div className="container-max section-padding">
-          <h1 className="text-3xl lg:text-4xl font-bold text-white mb-3">News & Updates</h1>
+          <h1 className="text-3xl lg:text-4xl font-bold text-white mb-3">{t('news.title')}</h1>
           <p className="text-white/70 text-lg max-w-2xl">
-            Stay informed about the latest developments, announcements, and community initiatives across Agaie LGA.
+            {t('news.subtitle')}
           </p>
         </div>
       </section>
@@ -46,14 +48,14 @@ export default function News() {
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <input
               type="text"
-              placeholder="Search news..."
+              placeholder={t('news.search')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="input pl-10"
             />
           </div>
           <select value={category} onChange={(e) => setCategory(e.target.value)} className="select sm:w-48">
-            <option value="all">All Categories</option>
+            <option value="all">{t('news.allCategories')}</option>
             {NEWS_CATEGORIES.map((cat) => (
               <option key={cat} value={cat}>{cat}</option>
             ))}
@@ -90,7 +92,7 @@ export default function News() {
         ) : (
           <div className="text-center py-20">
             <Newspaper className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-            <p className="text-slate-400">No news articles found.</p>
+            <p className="text-slate-400">{t('news.none')}</p>
           </div>
         )}
       </section>

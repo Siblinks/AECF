@@ -1,18 +1,20 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, FolderKanban } from 'lucide-react';
 import { Link, useRouter } from '@/lib/router';
+import { useLanguage } from '@/lib/language';
 import { PILLARS } from '@/lib/constants';
 import { supabase } from '@/lib/supabase';
 import type { Project } from '@/lib/types';
 
 export default function Sectors() {
+  const { t } = useLanguage();
   return (
     <div className="pt-16">
       <section className="bg-gradient-to-br from-primary-600 to-primary-800 py-16 lg:py-20">
         <div className="container-max section-padding">
-          <h1 className="text-3xl lg:text-4xl font-bold text-white mb-3">Development Sectors</h1>
+          <h1 className="text-3xl lg:text-4xl font-bold text-white mb-3">{t('sec.title')}</h1>
           <p className="text-white/70 text-lg max-w-2xl">
-            Explore our seven development pillars — the framework driving progress across every area of community life in Agaie LGA.
+            {t('sec.subtitle')}
           </p>
         </div>
       </section>
@@ -29,7 +31,7 @@ export default function Sectors() {
                 <h3 className="font-bold text-slate-900 text-xl mb-2">{pillar.name}</h3>
                 <p className="text-sm text-slate-500 leading-relaxed mb-4">{pillar.description}</p>
                 <span className={`inline-flex items-center gap-1 text-sm font-semibold ${pillar.textColor} group-hover:gap-2 transition-all`}>
-                  Explore Pillar <ArrowRight className="w-4 h-4" />
+                  {t('home.explore')} <ArrowRight className="w-4 h-4" />
                 </span>
               </Link>
             );
@@ -42,6 +44,7 @@ export default function Sectors() {
 
 export function SectorDetail({ sectorKey }: { sectorKey: string }) {
   const { navigate } = useRouter();
+  const { t } = useLanguage();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -64,8 +67,8 @@ export function SectorDetail({ sectorKey }: { sectorKey: string }) {
   if (!pillar) {
     return (
       <div className="pt-16 container-max section-padding py-20 text-center">
-        <h2 className="text-xl font-bold text-slate-900 mb-2">Sector not found</h2>
-        <button onClick={() => navigate('/sectors')} className="btn-primary mt-4">View All Sectors</button>
+        <h2 className="text-xl font-bold text-slate-900 mb-2">{t('sec.notFound')}</h2>
+        <button onClick={() => navigate('/sectors')} className="btn-primary mt-4">{t('sec.all')}</button>
       </div>
     );
   }
@@ -77,7 +80,7 @@ export function SectorDetail({ sectorKey }: { sectorKey: string }) {
       <section className={`bg-gradient-to-br ${pillar.textColor.includes('primary') ? 'from-primary-600 to-primary-800' : pillar.textColor.includes('secondary') ? 'from-secondary-700 to-secondary-900' : pillar.textColor.includes('accent') ? 'from-accent-600 to-accent-800' : 'from-slate-700 to-slate-800'} py-16 lg:py-20`}>
         <div className="container-max section-padding">
           <Link to="/sectors" className="inline-flex items-center gap-1.5 text-sm text-white/70 hover:text-white mb-4">
-            ← All Sectors
+            ← {t('sec.all')}
           </Link>
           <div className="flex items-center gap-4 mb-4">
             <div className="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
@@ -90,7 +93,7 @@ export function SectorDetail({ sectorKey }: { sectorKey: string }) {
       </section>
 
       <section className="container-max section-padding py-12">
-        <h2 className="text-xl font-bold text-slate-900 mb-6">Projects in this Sector</h2>
+        <h2 className="text-xl font-bold text-slate-900 mb-6">{t('sec.projectsIn')}</h2>
         {loading ? (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {Array.from({ length: 3 }).map((_, i) => (
@@ -117,7 +120,7 @@ export function SectorDetail({ sectorKey }: { sectorKey: string }) {
         ) : (
           <div className="text-center py-16">
             <FolderKanban className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-            <p className="text-slate-400">No projects in this sector yet.</p>
+            <p className="text-slate-400">{t('sec.none')}</p>
           </div>
         )}
       </section>

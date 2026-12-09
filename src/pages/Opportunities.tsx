@@ -1,5 +1,6 @@
 import { Briefcase, Users, GraduationCap, Heart, ArrowRight, MapPin } from 'lucide-react';
 import { Link } from '@/lib/router';
+import { useLanguage } from '@/lib/language';
 
 const OPPORTUNITIES = [
   {
@@ -59,13 +60,14 @@ const OPPORTUNITIES = [
 ];
 
 export default function Opportunities() {
+  const { t } = useLanguage();
   return (
     <div className="pt-16">
       <section className="bg-gradient-to-br from-primary-600 to-primary-800 py-16 lg:py-20">
         <div className="container-max section-padding">
-          <h1 className="text-3xl lg:text-4xl font-bold text-white mb-3">Opportunities</h1>
+          <h1 className="text-3xl lg:text-4xl font-bold text-white mb-3">{t('opp.title')}</h1>
           <p className="text-white/70 text-lg max-w-2xl">
-            Training programs, scholarships, volunteer opportunities, and initiatives available to indigenes of Agaie LGA.
+            {t('opp.subtitle')}
           </p>
         </div>
       </section>
@@ -93,12 +95,12 @@ export default function Opportunities() {
         </div>
 
         <div className="card p-8 lg:p-12 text-center bg-gradient-to-br from-primary-50 to-white border-primary-100 mt-12">
-          <h2 className="text-2xl font-bold text-slate-900 mb-3">Don't Miss Out</h2>
+          <h2 className="text-2xl font-bold text-slate-900 mb-3">{t('opp.dontMiss')}</h2>
           <p className="text-slate-600 max-w-xl mx-auto mb-6">
-            Register as an indigene to get notified about new opportunities and programs tailored to your skills and interests.
+            {t('opp.registerNote')}
           </p>
           <Link to="/register" className="btn-primary text-base px-7 py-3.5">
-            Register Now <ArrowRight className="w-4 h-4" />
+            {t('home.cta.register')} <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
       </section>

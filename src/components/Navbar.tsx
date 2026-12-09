@@ -1,25 +1,31 @@
 import { useState, useEffect } from 'react';
-import { Menu, X, LogOut } from 'lucide-react';
+import { Menu, X, LogOut, Languages } from 'lucide-react';
 import { Link, useRouter } from '@/lib/router';
 import { useAuth } from '@/lib/auth';
+import { useLanguage } from '@/lib/language';
 import { supabase } from '@/lib/supabase';
 import Logo from '@/components/Logo';
 
 const NAV_LINKS = [
-  { label: 'Home', to: '/' },
-  { label: 'About', to: '/about' },
-  { label: 'News', to: '/news' },
-  { label: 'Sectors', to: '/sectors' },
-  { label: 'Directory', to: '/directory' },
-  { label: 'Projects', to: '/projects' },
-  { label: 'Opportunities', to: '/opportunities' },
+  { key: 'nav.home', to: '/' },
+  { key: 'nav.about', to: '/about' },
+  { key: 'nav.news', to: '/news' },
+  { key: 'nav.sectors', to: '/sectors' },
+  { key: 'nav.directory', to: '/directory' },
+  { key: 'nav.projects', to: '/projects' },
+  { key: 'nav.opportunities', to: '/opportunities' },
 ];
 
 export default function Navbar() {
   const { route, navigate } = useRouter();
   const { user, isAdmin } = useAuth();
+  const { t, lang, setLang } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+
+  function toggleLang() {
+    setLang(lang === 'en' ? 'nupe' : 'en');
+  }
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -58,20 +64,28 @@ export default function Navbar() {
                     : 'text-slate-600 hover:text-primary-700 hover:bg-slate-50'
                 }`}
               >
-                {link.label}
+                {t(link.key)}
               </Link>
             ))}
           </div>
 
           {/* Desktop CTAs */}
           <div className="hidden lg:flex items-center gap-2 shrink-0">
+            <button
+              onClick={toggleLang}
+              className="btn-ghost px-2.5"
+              title={lang === 'en' ? 'Switch to Nupe' : 'Switch to English'}
+            >
+              <Languages className="w-4 h-4" />
+              <span className="text-xs font-semibold uppercase">{lang === 'en' ? 'NU' : 'EN'}</span>
+            </button>
             {user && isAdmin ? (
               <>
                 <button
                   onClick={() => navigate('/admin')}
                   className="btn-outline"
                 >
-                  Admin Dashboard
+                  {t('nav.admin')}
                 </button>
                 <button
                   onClick={() => { supabase.auth.signOut(); navigate('/'); }}
@@ -93,7 +107,7 @@ export default function Navbar() {
                   onClick={() => navigate('/register')}
                   className="btn-primary"
                 >
-                  Register as Indigene
+                  {t('nav.register')}
                 </button>
               </>
             )}
@@ -135,15 +149,22 @@ export default function Navbar() {
                       : 'text-slate-600 hover:bg-slate-50 border-l-4 border-transparent'
                   }`}
                 >
-                  {link.label}
+                  {t(link.key)}
                 </Link>
               ))}
+              <button
+                onClick={toggleLang}
+                className="w-full flex items-center gap-3 px-6 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 border-l-4 border-transparent transition-colors"
+              >
+                <Languages className="w-4 h-4" />
+                {lang === 'en' ? 'Switch to Nupe' : 'Switch to English'}
+              </button>
             </div>
             <div className="p-4 border-t border-slate-100 space-y-2">
               {user && isAdmin ? (
                 <>
                   <button onClick={() => navigate('/admin')} className="btn-outline w-full">
-                    Admin Dashboard
+                    {t('nav.admin')}
                   </button>
                   <button onClick={() => { supabase.auth.signOut(); navigate('/'); }} className="btn-ghost w-full">
                     <LogOut className="w-4 h-4" />
@@ -156,7 +177,7 @@ export default function Navbar() {
                     Admin Login
                   </button>
                   <button onClick={() => navigate('/register')} className="btn-primary w-full">
-                    Register as Indigene
+                    {t('nav.register')}
                   </button>
                 </>
               )}
@@ -176,7 +197,7 @@ export default function Navbar() {
                 route === link.to ? 'text-primary-600' : 'text-slate-400'
               }`}
             >
-              {link.label}
+              {t(link.key)}
             </Link>
           ))}
         </div>

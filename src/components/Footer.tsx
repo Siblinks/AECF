@@ -1,8 +1,10 @@
 import { MapPin, Mail, Phone, Facebook, Twitter, Linkedin } from 'lucide-react';
 import { Link } from '@/lib/router';
+import { useLanguage } from '@/lib/language';
 import Logo from '@/components/Logo';
 
 export default function Footer() {
+  const { t } = useLanguage();
   return (
     <footer className="bg-slate-900 text-slate-300 mt-20 pb-16 lg:pb-0">
       <div className="container-max section-padding py-12">
@@ -11,14 +13,13 @@ export default function Footer() {
           <div className="space-y-4">
             <Logo onDark />
             <p className="text-sm text-slate-400 leading-relaxed">
-              Connecting the people of Agaie. Building our future together through community engagement,
-              development planning, and collective progress.
+              {t('footer.tagline')}
             </p>
           </div>
 
           {/* Quick Links */}
           <div>
-            <h4 className="text-white font-semibold text-sm mb-4">Explore</h4>
+            <h4 className="text-white font-semibold text-sm mb-4">{t('footer.quickLinks')}</h4>
             <ul className="space-y-2.5 text-sm">
               <li><Link to="/about" className="text-slate-400 hover:text-primary-400 transition-colors">About Us</Link></li>
               <li><Link to="/news" className="text-slate-400 hover:text-primary-400 transition-colors">News & Updates</Link></li>
@@ -41,7 +42,7 @@ export default function Footer() {
 
           {/* Contact */}
           <div>
-            <h4 className="text-white font-semibold text-sm mb-4">Contact</h4>
+            <h4 className="text-white font-semibold text-sm mb-4">{t('footer.contact')}</h4>
             <ul className="space-y-3 text-sm text-slate-400">
               <li className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 mt-0.5 text-primary-500 shrink-0" />

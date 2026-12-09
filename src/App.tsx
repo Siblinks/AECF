@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { RouterProvider, useRouter } from '@/lib/router';
 import { AuthProvider, useAuth } from '@/lib/auth';
+import { LanguageProvider } from '@/lib/language';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import Home from '@/pages/Home';
@@ -92,10 +93,12 @@ function AdminGate() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <RouterProvider>
-        <Routes />
-      </RouterProvider>
-    </AuthProvider>
+    <LanguageProvider>
+      <AuthProvider>
+        <RouterProvider>
+          <Routes />
+        </RouterProvider>
+      </AuthProvider>
+    </LanguageProvider>
   );
 }
