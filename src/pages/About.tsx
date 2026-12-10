@@ -1,5 +1,6 @@
 import { Target, Eye, Users, Heart, Shield, Lightbulb, Award, MapPin } from 'lucide-react';
 import { Link } from '@/lib/router';
+import { useLanguage } from '@/lib/language';
 
 const VALUES = [
   { icon: Users, title: 'Community First', desc: 'Every decision we make puts the people of Agaie at the center.' },
@@ -9,6 +10,7 @@ const VALUES = [
 ];
 
 export default function About() {
+  const { t } = useLanguage();
   return (
     <div className="pt-16">
       {/* Hero */}
@@ -18,11 +20,10 @@ export default function About() {
             About ALGC Forum
           </span>
           <h1 className="text-3xl lg:text-5xl font-bold text-white mb-6 max-w-3xl mx-auto text-balance">
-            Building a stronger Agaie through unity and collective action
+            {t('about.hero')}
           </h1>
           <p className="text-lg text-white/70 max-w-2xl mx-auto">
-            The Agaie Local Government Consultative Forum is a community-driven platform that connects indigenes,
-            maps local talent, and drives sustainable development across all 10 wards of Agaie LGA.
+            {t('about.body')}
           </p>
         </div>
       </section>
@@ -34,7 +35,7 @@ export default function About() {
             <div className="w-12 h-12 rounded-xl bg-primary-50 flex items-center justify-center mb-5">
               <Target className="w-6 h-6 text-primary-700" />
             </div>
-            <h2 className="text-xl font-bold text-slate-900 mb-3">Our Mission</h2>
+            <h2 className="text-xl font-bold text-slate-900 mb-3">{t('about.mission')}</h2>
             <p className="text-slate-600 leading-relaxed">
               To create a comprehensive database of Agaie indigenes and their skills, foster collaboration
               across sectors, and drive community-led development projects that improve the quality of life
@@ -45,7 +46,7 @@ export default function About() {
             <div className="w-12 h-12 rounded-xl bg-secondary-50 flex items-center justify-center mb-5">
               <Eye className="w-6 h-6 text-secondary-700" />
             </div>
-            <h2 className="text-xl font-bold text-slate-900 mb-3">Our Vision</h2>
+            <h2 className="text-xl font-bold text-slate-900 mb-3">{t('about.vision')}</h2>
             <p className="text-slate-600 leading-relaxed">
               A self-reliant, prosperous Agaie LGA where every indigene contributes to and benefits from
               sustainable development — where local talent drives local progress, and no community is left behind.
@@ -59,7 +60,7 @@ export default function About() {
         <div className="container-max section-padding py-16 lg:py-24">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <span className="text-sm font-semibold text-primary-600 uppercase tracking-wide">What We Stand For</span>
-            <h2 className="text-3xl lg:text-4xl font-bold text-slate-900 mt-2">Our Core Values</h2>
+            <h2 className="text-3xl lg:text-4xl font-bold text-slate-900 mt-2">{t('about.values')}</h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {VALUES.map((value) => {
@@ -82,7 +83,7 @@ export default function About() {
       <section className="container-max section-padding py-16 lg:py-24">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 text-center">
           {[
-            { value: '10', label: 'Wards Covered', icon: MapPin },
+            { value: '11', label: t('about.statWards'), icon: MapPin },
             { value: '7', label: 'Development Pillars', icon: Award },
             { value: '500+', label: 'Target Indigenes', icon: Users },
             { value: '100%', label: 'Community Driven', icon: Heart },
@@ -102,12 +103,12 @@ export default function About() {
       {/* CTA */}
       <section className="container-max section-padding pb-16 lg:pb-24">
         <div className="card p-8 lg:p-12 text-center bg-gradient-to-br from-primary-50 to-white border-primary-100">
-          <h2 className="text-2xl lg:text-3xl font-bold text-slate-900 mb-4">Ready to Make a Difference?</h2>
+          <h2 className="text-2xl lg:text-3xl font-bold text-slate-900 mb-4">{t('about.ctaTitle')}</h2>
           <p className="text-slate-600 max-w-xl mx-auto mb-6">
-            Join the ALGC Forum today and help us build a stronger, more connected Agaie.
+            {t('about.ctaBody')}
           </p>
           <Link to="/register" className="btn-primary text-base px-7 py-3.5">
-            Register as an Indigene
+            {t('home.cta.register')}
           </Link>
         </div>
       </section>

@@ -326,7 +326,7 @@ export default function Register() {
             {step === 3 && (
               <div className="space-y-6 animate-fade-in">
                 <div>
-                  <h2 className="text-lg font-bold text-slate-900 mb-1">Skills & Expertise</h2>
+                  <h2 className="text-lg font-bold text-slate-900 mb-1">{t('reg.step.skills')} & Expertise</h2>
                   <p className="text-sm text-slate-500 mb-4">Select all that apply to you.</p>
                   <div className="flex flex-wrap gap-2">
                     {SKILL_OPTIONS.map((skill) => (
@@ -346,7 +346,7 @@ export default function Register() {
                   </div>
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 mb-1">Voluntary Contributions</h3>
+                  <h3 className="text-sm font-bold text-slate-900 mb-1">{t('reg.volunteer')}</h3>
                   <p className="text-sm text-slate-500 mb-4">Areas you'd like to volunteer in the community.</p>
                   <div className="flex flex-wrap gap-2">
                     {VOLUNTEER_AREAS.map((area) => (

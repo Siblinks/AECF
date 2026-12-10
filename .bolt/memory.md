@@ -9,18 +9,23 @@
 
 - Civic, trustworthy, community-focused; content is local-government oriented (wards, sectors, indigene records).
 - Voice is informative and formal-but-warm, appropriate for a government/community body.
+- Bilingual presentation: English default with Nupe as local-language option.
 
 ## Visual design & UX direction
 
 - Vite + React, Tailwind classes, lucide-react icons.
 - Tabbed admin dashboard layout with distinct sections per function (users, news, projects, reports, audit).
 - Admin create/edit flows use modals; projects include a progress slider and progress-update feed.
-- Public article page handles missing/unavailable content gracefully with friendly error/"not yet published" states rather than broken pages.
+- Public article page handles missing/unavailable content gracefully with friendly error/"not yet published" states.
+- Language switcher button in top nav (shows "NU"/"EN") and inside the mobile menu; choice persisted on the device.
 
 ## Decisions, constraints & rationale
 
-- Draft (unpublished) news must be fully hidden from public view — direct links to drafts now show a "not yet published" message; drafts are only visible in the admin portal. Error loading also shows a clear message.
-- Custom audit logging table records admin actions (user verification, news publish, project edits, etc.), surfaced as a live Audit Logs tab — chosen for accountability.
+- Canonical ward list: exactly 11 wards of Agaie LGA — Ekossa, Baro, Kintako, Kintifi, Kutiriko, Etsugaie, Magaji, Boku, Tagagi, Dauaci, Ekowugi. Earlier incorrect entries (e.g. Lapai, Gbara) were removed; existing registrations kept ward where names matched. About page count corrected to 11.
+- Nupe language switching implemented for the entire public site (home, news, directory, projects, sectors, opportunities, registration, footer) via a translation key layer; preference remembered locally. Admin dashboard and DB-sourced dynamic content (article titles, project names, member entries) remain untranslated.
+- Nupe translations are best-effort approximations; flagged for review by a fluent speaker — treat as provisional pending native validation.
+- Draft (unpublished) news fully hidden from public; direct links show a "not yet published" message; drafts visible only in admin portal.
+- Custom audit logging table records admin actions (user verification, news publish, project edits, etc.), surfaced as a live Audit Logs tab — for accountability.
 - Reports generate real client-side CSV downloads (indigenes, projects, ward distribution, skills, news, audit) — six report types.
 - News CMS: create/edit/publish/unpublish/delete. Projects CMS: create/edit/delete plus progress updates.
 - Admin auth includes role checks and a working sign-out; public directory uses privacy-safe contact details.
@@ -28,7 +33,9 @@
 
 ## Open questions & assumptions
 
+- Nupe wording needs review by a fluent speaker; user may request phrase adjustments.
 - Optional extras identified but not built: PDF report export (CSV only today) and a notifications feed for new registrations.
 - Admin roles/permissions assumed simple (signed-in admins); fine-grained roles unresolved.
 - No real-time notifications for audit events; polling/refetch only.
 - Public news/project pages assumed read-only; moderation limited to publish flag.
+- Nupe translations limited to static public UI; extending them to admin or dynamic DB content unresolved.

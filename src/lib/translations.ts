@@ -119,6 +119,7 @@ export const translations: Record<string, Dict> = {
 
   // Register
   'reg.title': { en: 'Register as an Indigene', nupe: 'Dun gbeyin na Agaie' },
+  'reg.volunteer': { en: 'Voluntary Contributions', nupe: 'Eya zhi na faba' },
   'reg.subtitle': { en: 'Join the ALGC Forum community. It takes less than 5 minutes.', nupe: 'Dun be ebzalaga ALGC. Edoko tsu ya.' },
   'reg.next': { en: 'Continue', nupe: 'Lo gbeyin' },
   'reg.back': { en: 'Back', nupe: 'Lo ye' },
@@ -164,6 +165,20 @@ export const translations: Record<string, Dict> = {
   },
 
   // About
+  'about.hero': { en: 'Building a stronger Agaie through unity and collective action', nupe: 'Dun nyi Agaie na yi, dan gafa nya.' },
+  'about.body': {
+    en: 'The Agaie Local Government Consultative Forum is a community-driven platform that connects indigenes, maps local talent, and drives sustainable development across all 11 wards of Agaie LGA.',
+    nupe: 'Ebzalaga ALGC ga ye na na nyi tswawun, dan wo eye zhi, dan gafa nya na ward zhi guba (11) na be Agaie.',
+  },
+  'about.mission': { en: 'Our Mission', nupe: 'Emi na' },
+  'about.vision': { en: 'Our Vision', nupe: 'Gbuko na' },
+  'about.values': { en: 'Our Core Values', nupe: 'Eye zhi na gan' },
+  'about.statWards': { en: 'Wards Covered', nupe: 'Ward zhi' },
+  'about.ctaTitle': { en: 'Ready to Make a Difference?', nupe: 'Dun faba nya?' },
+  'about.ctaBody': {
+    en: 'Join the ALGC Forum today and help us build a stronger, more connected Agaie.',
+    nupe: 'Dun be ALGC nya, dan gafa nya na Agaie.',
+  },
   'about.title': { en: 'About the Forum', nupe: 'Eyi ba ebzalaga' },
   'about.subtitle': {
     en: 'Learn about our mission, vision, and the people behind the ALGC Forum.',
