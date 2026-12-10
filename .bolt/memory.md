@@ -18,10 +18,12 @@
 - Admin create/edit flows use modals; projects include a progress slider and progress-update feed.
 - Public article page handles missing/unavailable content gracefully with friendly error/"not yet published" states.
 - Language switcher button in top nav (shows "NU"/"EN") and inside the mobile menu; choice persisted on the device.
+- Filtering pattern: filter controls sit alongside other filters; project cards display ward name when no specific location is set.
 
 ## Decisions, constraints & rationale
 
 - Canonical ward list: exactly 11 wards of Agaie LGA — Ekossa, Baro, Kintako, Kintifi, Kutiriko, Etsugaie, Magaji, Boku, Tagagi, Dauaci, Ekowugi. Earlier incorrect entries (e.g. Lapai, Gbara) were removed; existing registrations kept ward where names matched. About page count corrected to 11.
+- Directory and Projects pages both have public ward filters over the 11-ward list; Projects also filters by status and sector.
 - Nupe language switching implemented for the entire public site (home, news, directory, projects, sectors, opportunities, registration, footer) via a translation key layer; preference remembered locally. Admin dashboard and DB-sourced dynamic content (article titles, project names, member entries) remain untranslated.
 - Nupe translations are best-effort approximations; flagged for review by a fluent speaker — treat as provisional pending native validation.
 - Draft (unpublished) news fully hidden from public; direct links show a "not yet published" message; drafts visible only in admin portal.

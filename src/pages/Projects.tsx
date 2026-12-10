@@ -15,6 +15,12 @@ export default function Projects() {
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('all');
   const [sectorFilter, setSectorFilter] = useState('all');
+  const [wardFilter, setWardFilter] = useState('all');
+  const [wards, setWards] = useState<Ward[]>([]);
+
+  useEffect(() => {
+    supabase.from('wards').select('*').order('name').then(({ data }) => setWards(data || []));
+  }, []);
 
   useEffect(() => {
     async function fetchProjects() {
@@ -28,7 +34,8 @@ export default function Projects() {
   const filtered = projects.filter((p) => {
     const matchesStatus = statusFilter === 'all' || p.status === statusFilter;
     const matchesSector = sectorFilter === 'all' || p.sector === sectorFilter;
-    return matchesStatus && matchesSector;
+    const matchesWard = wardFilter === 'all' || p.ward_id === wardFilter;
+    return matchesStatus && matchesSector && matchesWard;
   });
 
   return (
@@ -57,6 +64,12 @@ export default function Projects() {
               <option key={p.key} value={p.key}>{p.name}</option>
             ))}
           </select>
+          <select value={wardFilter} onChange={(e) => setWardFilter(e.target.value)} className="select flex-1 min-w-[140px]">
+            <option value="all">{t('dir.allWards')}</option>
+            {wards.map((w) => (
+              <option key={w.id} value={w.id}>{w.name}</option>
+            ))}
+          </select>
         </div>
 
         {loading ? (
@@ -81,7 +94,7 @@ export default function Projects() {
                 <p className="text-sm text-slate-500 mb-4 line-clamp-2">{project.description}</p>
                 <ProgressBar value={project.progress} size="sm" />
                 <div className="flex items-center gap-3 mt-4 text-xs text-slate-400">
-                  <span className="flex items-center gap-1"><MapPin className="w-3 h-3" /> {project.location || '—'}</span>
+                  <span className="flex items-center gap-1"><MapPin className="w-3 h-3" /> {project.location || wards.find((w) => w.id === project.ward_id)?.name || '—'}</span>
                   <span>•</span>
                   <span>{project.sector}</span>
                 </div>
