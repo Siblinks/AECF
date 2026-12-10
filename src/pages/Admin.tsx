@@ -27,6 +27,9 @@ export default function Admin() {
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [wardFilter, setWardFilter] = useState('all');
+  const [qualFilter, setQualFilter] = useState('all');
+  const [fieldFilter, setFieldFilter] = useState('all');
   const [updating, setUpdating] = useState<string | null>(null);
 
   useEffect(() => {
@@ -82,8 +85,26 @@ export default function Admin() {
     setUpdating(null);
   }
 
-  const filteredIndigenes = indigenes.filter(
-    (i) => !search || i.full_name.toLowerCase().includes(search.toLowerCase()) || (i.phone || '').includes(search)
+  const filteredIndigenes = indigenes.filter((i) => {
+    const q = search.toLowerCase();
+    const matchesSearch =
+      !search ||
+      i.full_name.toLowerCase().includes(q) ||
+      (i.phone || '').includes(search) ||
+      (i.profession_title || '').toLowerCase().includes(q);
+    const matchesWard = wardFilter === 'all' || i.ward_id === wardFilter;
+    const matchesQual = qualFilter === 'all' || i.qualification === qualFilter;
+    const matchesField = fieldFilter === 'all' || i.field_of_study === fieldFilter;
+    return matchesSearch && matchesWard && matchesQual && matchesField;
+  });
+
+  const knownQuals = useMemo(
+    () => Array.from(new Set(indigenes.map((i) => i.qualification).filter(Boolean) as string[])).sort(),
+    [indigenes]
+  );
+  const knownFields = useMemo(
+    () => Array.from(new Set(indigenes.map((i) => i.field_of_study).filter(Boolean) as string[])).sort(),
+    [indigenes]
   );
 
   // Analytics data
@@ -319,19 +340,50 @@ export default function Admin() {
             {/* User Verification */}
             {tab === 'users' && (
               <div className="space-y-4">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <h1 className="text-2xl font-bold text-slate-900">User Verification</h1>
                   <div className="relative">
                     <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                     <input
                       type="text"
-                      placeholder="Search by name or phone..."
+                      placeholder="Search by name, phone, or profession..."
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
-                      className="input pl-10 w-64"
+                      className="input pl-10 w-full sm:w-72"
                     />
                   </div>
                 </div>
+                <div className="flex flex-wrap gap-3">
+                  <select value={wardFilter} onChange={(e) => setWardFilter(e.target.value)} className="select flex-1 min-w-[150px]">
+                    <option value="all">All Wards</option>
+                    {wards.map((w) => (
+                      <option key={w.id} value={w.id}>{w.name}</option>
+                    ))}
+                  </select>
+                  <select value={qualFilter} onChange={(e) => setQualFilter(e.target.value)} className="select flex-1 min-w-[150px]">
+                    <option value="all">All Qualifications</option>
+                    {knownQuals.map((q) => (
+                      <option key={q} value={q}>{q}</option>
+                    ))}
+                  </select>
+                  <select value={fieldFilter} onChange={(e) => setFieldFilter(e.target.value)} className="select flex-1 min-w-[150px]">
+                    <option value="all">All Fields of Study</option>
+                    {knownFields.map((f) => (
+                      <option key={f} value={f}>{f}</option>
+                    ))}
+                  </select>
+                  {(wardFilter !== 'all' || qualFilter !== 'all' || fieldFilter !== 'all' || search) && (
+                    <button
+                      onClick={() => { setWardFilter('all'); setQualFilter('all'); setFieldFilter('all'); setSearch(''); }}
+                      className="btn-ghost text-sm"
+                    >
+                      <X className="w-4 h-4" /> Clear Filters
+                    </button>
+                  )}
+                </div>
+                <p className="text-sm text-slate-500">
+                  {filteredIndigenes.length} of {indigenes.length} members shown
+                </p>
                 <div className="card overflow-hidden">
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
@@ -346,7 +398,13 @@ export default function Admin() {
                         </tr>
                       </thead>
                       <tbody>
-                        {filteredIndigenes.map((i) => (
+                        {filteredIndigenes.length === 0 ? (
+                          <tr>
+                            <td colSpan={6} className="px-4 py-10 text-center text-slate-400 text-sm">
+                              No members match the selected filters.
+                            </td>
+                          </tr>
+                        ) : filteredIndigenes.map((i) => (
                           <tr key={i.id} className="border-b border-slate-50 hover:bg-slate-50/50">
                             <td className="px-4 py-3">
                               <div className="flex items-center gap-2.5">
