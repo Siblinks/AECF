@@ -185,6 +185,18 @@ export const translations: Record<string, Dict> = {
     nupe: 'Ka eyi na, gbu na, dan tswawun na be ALGC.',
   },
 
+  // Map
+  'map.tagline': { en: 'Where We Are', nupe: 'Eba na yi' },
+  'map.title': { en: 'The 11 Wards of Agaie LGA', nupe: 'Ward zhi guba (11) na Agaie' },
+  'map.subtitle': {
+    en: 'Explore the wards of Agaie on an interactive map. Click a pin to see the ward name.',
+    nupe: 'Ka ward zhi Agaie. Tswa pin na ka ebo na.',
+  },
+  'map.approxNote': {
+    en: 'Ward positions are approximate; boundaries shown are indicative only.',
+    nupe: 'Eba zhi na pu ya ba; dan na pu nya.',
+  },
+
   // Footer
   'footer.tagline': {
     en: 'Empowering the indigenes of Agaie LGA through connection, opportunity, and development.',

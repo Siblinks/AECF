@@ -5,7 +5,9 @@ import { useLanguage } from '@/lib/language';
 import { supabase } from '@/lib/supabase';
 import { PILLARS } from '@/lib/constants';
 import type { NewsArticle, Project } from '@/lib/types';
+import { lazy, Suspense } from 'react';
 import MetricCard from '@/components/MetricCard';
+const WardMap = lazy(() => import('@/components/WardMap'));
 import ProgressBar from '@/components/ProgressBar';
 import StatusBadge from '@/components/StatusBadge';
 import { truncate, formatRelativeTime } from '@/lib/format';
@@ -276,6 +278,20 @@ export default function Home() {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* Ward Map */}
+      <section className="container-max section-padding pb-16 lg:pb-24">
+        <div className="text-center max-w-2xl mx-auto mb-10">
+          <span className="text-sm font-semibold text-primary-600 uppercase tracking-wide">{t('map.tagline')}</span>
+          <h2 className="text-3xl lg:text-4xl font-bold text-slate-900 mt-2">{t('map.title')}</h2>
+          <p className="text-slate-500 mt-4 text-lg">
+            {t('map.subtitle')}
+          </p>
+        </div>
+        <Suspense fallback={<div className="skeleton h-[420px] rounded-2xl" />}>
+          <WardMap />
+        </Suspense>
       </section>
 
       {/* CTA Section */}
