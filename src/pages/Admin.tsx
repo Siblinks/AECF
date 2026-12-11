@@ -9,6 +9,7 @@ import { useAuth } from '@/lib/auth';
 import type { AuditLog, IndigeneWithWard, NewsArticle, Project, Ward } from '@/lib/types';
 import { PILLARS, getStatusInfo } from '@/lib/constants';
 import StatusBadge from '@/components/StatusBadge';
+import BarList from '@/components/admin/BarList';
 import { formatDate, formatRelativeTime, getInitials } from '@/lib/format';
 import NewsCMS from '@/components/admin/NewsCMS';
 import ProjectsCMS from '@/components/admin/ProjectsCMS';
@@ -133,6 +134,15 @@ export default function Admin() {
       counts[s] = (counts[s] || 0) + 1;
     });
     return Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  }, [indigenes]);
+
+  const professionData = useMemo(() => {
+    const counts: Record<string, number> = {};
+    indigenes.forEach((i) => {
+      const p = (i.profession_title || '').trim();
+      if (p) counts[p] = (counts[p] || 0) + 1;
+    });
+    return Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 8);
   }, [indigenes]);
 
   const maxWardCount = Math.max(...wardData.map(([, c]) => c), 1);
@@ -334,6 +344,27 @@ export default function Admin() {
                     </div>
                   </div>
                 </div>
+                {/* Membership Charts */}
+                <div className="grid lg:grid-cols-3 gap-6">
+                  <div className="card p-6">
+                    <h3 className="font-bold text-slate-900 mb-4 flex items-center gap-2">
+                      <MapPin className="w-4 h-4 text-primary-600" /> Members by Ward
+                    </h3>
+                    <BarList data={wardData} barClass="from-primary-600 to-primary-500" labelWidth="w-24" emptyText="No members registered yet." />
+                  </div>
+                  <div className="card p-6">
+                    <h3 className="font-bold text-slate-900 mb-4 flex items-center gap-2">
+                      <Award className="w-4 h-4 text-primary-600" /> Members by Academic Level
+                    </h3>
+                    <BarList data={[...eduData].sort((a, b) => b[1] - a[1])} barClass="from-accent-600 to-accent-500" labelWidth="w-32" emptyText="No education data yet." />
+                  </div>
+                  <div className="card p-6">
+                    <h3 className="font-bold text-slate-900 mb-4 flex items-center gap-2">
+                      <Briefcase className="w-4 h-4 text-primary-600" /> Top Professions
+                    </h3>
+                    <BarList data={professionData} barClass="from-secondary-600 to-secondary-500" labelWidth="w-28" emptyText="No profession data yet." />
+                  </div>
+                </div>
               </div>
             )}
 
@@ -494,21 +525,7 @@ export default function Admin() {
                   <h3 className="font-bold text-slate-900 mb-4 flex items-center gap-2">
                     <MapPin className="w-4 h-4 text-primary-600" /> Indigenes by Ward
                   </h3>
-                  <div className="space-y-3">
-                    {wardData.map(([name, count]) => (
-                      <div key={name} className="flex items-center gap-3">
-                        <span className="text-sm text-slate-600 w-24 shrink-0">{name}</span>
-                        <div className="flex-1 h-7 bg-slate-100 rounded-lg overflow-hidden">
-                          <div
-                            className="h-full bg-gradient-to-r from-primary-600 to-primary-500 rounded-lg flex items-center justify-end px-2 transition-all duration-700"
-                            style={{ width: `${(count / maxWardCount) * 100}%` }}
-                          >
-                            <span className="text-xs font-bold text-white">{count}</span>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                  <BarList data={wardData} barClass="from-primary-600 to-primary-500" labelWidth="w-24" emptyText="No members registered yet." />
                 </div>
 
                 <div className="grid lg:grid-cols-2 gap-6">
@@ -539,21 +556,7 @@ export default function Admin() {
                     <h3 className="font-bold text-slate-900 mb-4 flex items-center gap-2">
                       <Briefcase className="w-4 h-4 text-primary-600" /> Employment Status & Skill Gaps
                     </h3>
-                    <div className="space-y-3">
-                      {empData.map(([status, count]) => (
-                        <div key={status} className="flex items-center gap-3">
-                          <span className="text-sm text-slate-600 w-28 shrink-0">{status}</span>
-                          <div className="flex-1 h-7 bg-slate-100 rounded-lg overflow-hidden">
-                            <div
-                              className="h-full bg-gradient-to-r from-secondary-600 to-secondary-500 rounded-lg flex items-center justify-end px-2 transition-all duration-700"
-                              style={{ width: `${(count / maxEmpCount) * 100}%` }}
-                            >
-                              <span className="text-xs font-bold text-white">{count}</span>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
+                    <BarList data={empData} barClass="from-secondary-600 to-secondary-500" labelWidth="w-28" emptyText="No employment data yet." />
                   </div>
                 </div>
               </div>
