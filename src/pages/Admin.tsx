@@ -31,6 +31,9 @@ export default function Admin() {
   const [wardFilter, setWardFilter] = useState('all');
   const [qualFilter, setQualFilter] = useState('all');
   const [fieldFilter, setFieldFilter] = useState('all');
+  const [genderFilter, setGenderFilter] = useState('all');
+  const [ageFilter, setAgeFilter] = useState('all');
+  const [maritalFilter, setMaritalFilter] = useState('all');
   const [updating, setUpdating] = useState<string | null>(null);
 
   useEffect(() => {
@@ -96,7 +99,10 @@ export default function Admin() {
     const matchesWard = wardFilter === 'all' || i.ward_id === wardFilter;
     const matchesQual = qualFilter === 'all' || i.qualification === qualFilter;
     const matchesField = fieldFilter === 'all' || i.field_of_study === fieldFilter;
-    return matchesSearch && matchesWard && matchesQual && matchesField;
+    const matchesGender = genderFilter === 'all' || i.gender === genderFilter;
+    const matchesAge = ageFilter === 'all' || ageGroup(i.date_of_birth) === ageFilter;
+    const matchesMarital = maritalFilter === 'all' || i.marital_status === maritalFilter;
+    return matchesSearch && matchesWard && matchesQual && matchesField && matchesGender && matchesAge && matchesMarital;
   });
 
   const knownQuals = useMemo(
@@ -107,6 +113,29 @@ export default function Admin() {
     () => Array.from(new Set(indigenes.map((i) => i.field_of_study).filter(Boolean) as string[])).sort(),
     [indigenes]
   );
+
+  function ageGroup(dob: string | null): string | null {
+    if (!dob) return null;
+    const birth = new Date(dob);
+    if (isNaN(birth.getTime())) return null;
+    const age = Math.floor((Date.now() - birth.getTime()) / (1000 * 60 * 60 * 24 * 365.25));
+    if (age < 18) return 'Under 18';
+    if (age < 26) return '18–25';
+    if (age < 36) return '26–35';
+    if (age < 46) return '36–45';
+    if (age < 61) return '46–60';
+    return '60+';
+  }
+
+  const knownGenders = useMemo(
+    () => Array.from(new Set(indigenes.map((i) => i.gender).filter(Boolean) as string[])).sort(),
+    [indigenes]
+  );
+  const knownMarital = useMemo(
+    () => Array.from(new Set(indigenes.map((i) => i.marital_status).filter(Boolean) as string[])).sort(),
+    [indigenes]
+  );
+  const AGE_GROUPS = ['Under 18', '18–25', '26–35', '36–45', '46–60', '60+'];
 
   // Analytics data
   const wardData = useMemo(() => {
@@ -160,7 +189,10 @@ export default function Admin() {
       icon: Users,
       run: () => downloadCsv('indigenes-report.csv', indigenes.map((i) => ({
         'Full Name': i.full_name, Phone: i.phone, Email: i.email || '',
-        Ward: i.wards?.name || '', Qualification: i.qualification || '',
+        'House / Family Name': i.house_name || '', 'Home Address': i.home_address || '',
+        Ward: i.wards?.name || '', Gender: i.gender || '',
+        'Date of Birth': i.date_of_birth || '', 'Marital Status': i.marital_status || '',
+        Qualification: i.qualification || '',
         'Field of Study': i.field_of_study || '', Discipline: i.discipline || '',
         'Employment Status': i.employment_status || '', Company: i.company || '',
         'Profession Title': i.profession_title || '',
@@ -403,9 +435,27 @@ export default function Admin() {
                       <option key={f} value={f}>{f}</option>
                     ))}
                   </select>
-                  {(wardFilter !== 'all' || qualFilter !== 'all' || fieldFilter !== 'all' || search) && (
+                  <select value={genderFilter} onChange={(e) => setGenderFilter(e.target.value)} className="select flex-1 min-w-[140px]">
+                    <option value="all">All Genders</option>
+                    {knownGenders.map((g) => (
+                      <option key={g} value={g}>{g}</option>
+                    ))}
+                  </select>
+                  <select value={ageFilter} onChange={(e) => setAgeFilter(e.target.value)} className="select flex-1 min-w-[130px]">
+                    <option value="all">All Ages</option>
+                    {AGE_GROUPS.map((a) => (
+                      <option key={a} value={a}>{a}</option>
+                    ))}
+                  </select>
+                  <select value={maritalFilter} onChange={(e) => setMaritalFilter(e.target.value)} className="select flex-1 min-w-[150px]">
+                    <option value="all">All Marital Statuses</option>
+                    {knownMarital.map((m) => (
+                      <option key={m} value={m}>{m}</option>
+                    ))}
+                  </select>
+                  {(wardFilter !== 'all' || qualFilter !== 'all' || fieldFilter !== 'all' || genderFilter !== 'all' || ageFilter !== 'all' || maritalFilter !== 'all' || search) && (
                     <button
-                      onClick={() => { setWardFilter('all'); setQualFilter('all'); setFieldFilter('all'); setSearch(''); }}
+                      onClick={() => { setWardFilter('all'); setQualFilter('all'); setFieldFilter('all'); setGenderFilter('all'); setAgeFilter('all'); setMaritalFilter('all'); setSearch(''); }}
                       className="btn-ghost text-sm"
                     >
                       <X className="w-4 h-4" /> Clear Filters

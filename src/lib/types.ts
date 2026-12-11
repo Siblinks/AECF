@@ -12,6 +12,11 @@ export interface Indigene {
   phone: string;
   email: string | null;
   ward_id: string | null;
+  house_name: string | null;
+  home_address: string | null;
+  gender: string | null;
+  date_of_birth: string | null;
+  marital_status: string | null;
   qualification: string | null;
   field_of_study: string | null;
   discipline: string | null;

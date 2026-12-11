@@ -19,6 +19,11 @@ interface FormData {
   phone: string;
   email: string;
   ward_id: string;
+  house_name: string;
+  home_address: string;
+  gender: string;
+  date_of_birth: string;
+  marital_status: string;
   qualification: string;
   field_of_study: string;
   discipline: string;
@@ -35,6 +40,11 @@ const INITIAL: FormData = {
   phone: '+234 ',
   email: '',
   ward_id: '',
+  house_name: '',
+  home_address: '',
+  gender: '',
+  date_of_birth: '',
+  marital_status: '',
   qualification: '',
   field_of_study: '',
   discipline: '',
@@ -45,6 +55,9 @@ const INITIAL: FormData = {
   volunteer_areas: [],
   in_public_directory: true,
 };
+
+const GENDERS = ['Male', 'Female', 'Prefer not to say'];
+const MARITAL_STATUSES = ['Single', 'Married', 'Divorced', 'Widowed'];
 
 export default function Register() {
   const { navigate } = useRouter();
@@ -107,6 +120,11 @@ export default function Register() {
       phone: data.phone,
       email: data.email || null,
       ward_id: data.ward_id || null,
+      house_name: data.house_name || null,
+      home_address: data.home_address || null,
+      gender: data.gender || null,
+      date_of_birth: data.date_of_birth || null,
+      marital_status: data.marital_status || null,
       qualification: data.qualification || null,
       field_of_study: data.field_of_study || null,
       discipline: data.discipline || null,
@@ -233,6 +251,59 @@ export default function Register() {
                     ))}
                   </select>
                   {errors.ward_id && <p className="text-xs text-error-600 mt-1">{errors.ward_id}</p>}
+                </div>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1.5">House / Family Name</label>
+                    <input
+                      type="text"
+                      value={data.house_name}
+                      onChange={(e) => update('house_name', e.target.value)}
+                      placeholder="e.g. Nagenu, Etsu Abdulsalami house"
+                      className="input"
+                    />
+                    <p className="text-xs text-slate-400 mt-1">The family or house name people know you by in the community.</p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Home Address</label>
+                    <input
+                      type="text"
+                      value={data.home_address}
+                      onChange={(e) => update('home_address', e.target.value)}
+                      placeholder="Street or area in your ward"
+                      className="input"
+                    />
+                  </div>
+                </div>
+                <div className="grid sm:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Gender</label>
+                    <select value={data.gender} onChange={(e) => update('gender', e.target.value)} className="select">
+                      <option value="">Select</option>
+                      {GENDERS.map((g) => (
+                        <option key={g} value={g}>{g}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Date of Birth</label>
+                    <input
+                      type="date"
+                      value={data.date_of_birth}
+                      onChange={(e) => update('date_of_birth', e.target.value)}
+                      max={new Date().toISOString().split('T')[0]}
+                      className="input"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 mb-1.5">Marital Status</label>
+                    <select value={data.marital_status} onChange={(e) => update('marital_status', e.target.value)} className="select">
+                      <option value="">Select</option>
+                      {MARITAL_STATUSES.map((m) => (
+                        <option key={m} value={m}>{m}</option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
               </div>
             )}
