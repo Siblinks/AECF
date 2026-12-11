@@ -10,8 +10,8 @@ import { useLanguage } from '@/lib/language';
 const CENTER: [number, number] = [9.15, 6.45];
 
 export const AGAIE_WARDS = [
-  'Ekossa', 'Baro', 'Kintako', 'Kintifi', 'Kutiriko', 'Etsugaie',
-  'Magaji', 'Boku', 'Tagagi', 'Dauaci', 'Ekowugi',
+  'Boku', 'Baro', 'Dauaci', 'Ekobadeggi', 'Ekossa', 'Ekowuna',
+  'Ekowugi', 'Etsugaie', 'Kutiriko', 'Magaji', 'Tagagi',
 ];
 
 const CACHE_KEY = 'algc-ward-coords-v1';
