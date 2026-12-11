@@ -2,7 +2,7 @@ import { useEffect, useState, useMemo } from 'react';
 import {
   LayoutDashboard, Users, Newspaper, FolderKanban, BarChart3, FileText,
   Search, BadgeCheck, Flag, Check, X, Loader2, TrendingUp, MapPin, Award, Briefcase,
-  Download, ScrollText, Activity,
+  Download, ScrollText, Activity, CalendarDays, Heart,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
@@ -172,6 +172,39 @@ export default function Admin() {
       if (p) counts[p] = (counts[p] || 0) + 1;
     });
     return Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  }, [indigenes]);
+
+  const genderData = useMemo(() => {
+    const counts: Record<string, number> = {};
+    indigenes.forEach((i) => {
+      const g = i.gender || 'Not specified';
+      counts[g] = (counts[g] || 0) + 1;
+    });
+    return Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  }, [indigenes]);
+
+  const ageGroupData = useMemo(() => {
+    const counts: Record<string, number> = {};
+    let withoutDob = 0;
+    indigenes.forEach((i) => {
+      const group = ageGroup(i.date_of_birth);
+      if (!group) { withoutDob += 1; return; }
+      counts[group] = (counts[group] || 0) + 1;
+    });
+    const rows = AGE_GROUPS
+      .filter((g) => counts[g])
+      .map((g) => [g, counts[g]] as [string, number]);
+    if (withoutDob) rows.push(['Not specified', withoutDob]);
+    return rows;
+  }, [indigenes]);
+
+  const maritalData = useMemo(() => {
+    const counts: Record<string, number> = {};
+    indigenes.forEach((i) => {
+      const m = i.marital_status || 'Not specified';
+      counts[m] = (counts[m] || 0) + 1;
+    });
+    return Object.entries(counts).sort((a, b) => b[1] - a[1]);
   }, [indigenes]);
 
   const maxWardCount = Math.max(...wardData.map(([, c]) => c), 1);
@@ -607,6 +640,27 @@ export default function Admin() {
                       <Briefcase className="w-4 h-4 text-primary-600" /> Employment Status & Skill Gaps
                     </h3>
                     <BarList data={empData} barClass="from-secondary-600 to-secondary-500" labelWidth="w-28" emptyText="No employment data yet." />
+                  </div>
+                </div>
+
+                <div className="grid lg:grid-cols-3 gap-6">
+                  <div className="card p-6">
+                    <h3 className="font-bold text-slate-900 mb-4 flex items-center gap-2">
+                      <Users className="w-4 h-4 text-primary-600" /> Gender Distribution
+                    </h3>
+                    <BarList data={genderData} barClass="from-primary-600 to-primary-500" labelWidth="w-28" emptyText="No gender data yet." />
+                  </div>
+                  <div className="card p-6">
+                    <h3 className="font-bold text-slate-900 mb-4 flex items-center gap-2">
+                      <CalendarDays className="w-4 h-4 text-primary-600" /> Age Groups
+                    </h3>
+                    <BarList data={ageGroupData} barClass="from-accent-600 to-accent-500" labelWidth="w-28" emptyText="No age data yet." />
+                  </div>
+                  <div className="card p-6">
+                    <h3 className="font-bold text-slate-900 mb-4 flex items-center gap-2">
+                      <Heart className="w-4 h-4 text-primary-600" /> Marital Status
+                    </h3>
+                    <BarList data={maritalData} barClass="from-secondary-600 to-secondary-500" labelWidth="w-28" emptyText="No marital status data yet." />
                   </div>
                 </div>
               </div>
