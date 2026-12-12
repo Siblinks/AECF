@@ -54,7 +54,7 @@ export default function Footer() {
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-primary-500 shrink-0" />
-                <span>info@algcforum.org</span>
+                <span>info@aecforum.org</span>
               </li>
             </ul>
             <div className="flex items-center gap-3 mt-4">
@@ -73,7 +73,7 @@ export default function Footer() {
 
         <div className="border-t border-slate-800 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-xs text-slate-500">
-            © {new Date().getFullYear()} Agaie Local Government Consultative Forum. All rights reserved.
+            © {new Date().getFullYear()} Agaie Emerate Consultative Forum. All rights reserved.
           </p>
           <div className="flex items-center gap-4 text-xs text-slate-500">
             <a href="#" className="hover:text-slate-300 transition-colors">Privacy Policy</a>
