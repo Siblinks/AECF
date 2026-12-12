@@ -17,7 +17,7 @@ export default function About() {
       <section className="bg-gradient-to-br from-primary-600 to-primary-800 py-20 lg:py-28">
         <div className="container-max section-padding text-center">
           <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-white/90 text-sm font-medium mb-6">
-            About ALGC Forum
+            About AEC Forum
           </span>
           <h1 className="text-3xl lg:text-5xl font-bold text-white mb-6 max-w-3xl mx-auto text-balance">
             {t('about.hero')}
