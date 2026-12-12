@@ -90,6 +90,7 @@ export const QUALIFICATIONS = [
   'Junior Secondary Certificate',
   'Senior Secondary Certificate (WAEC/NECO)',
   'NCE',
+  'ND',
   'OND',
   'HND',
   'BSc',
